@@ -1,11 +1,11 @@
 ---
-import CopyText from "../components/CopyText";
+import CopyText from "../components/CopyText.astro";
 import Link from "../components/Link.astro";
 import { groups, inactive, mail } from "../data/socials";
-import Page from "../layouts/Page.astro";
+import Site from "../layouts/Site.astro";
 ---
 
-<Page title="all over the web" description="matt on the world wide web." back>
+<Site title="all over the web" description="matt on the world wide web." back>
   <h1 class="font-bold">˙⋆✮ matt on the world wide web ✮⋆˙</h1>
 
   {groups.map((group) => (
@@ -20,7 +20,7 @@ import Page from "../layouts/Page.astro";
           </li>
         ))}
       </ul>
-      {group.copy && <CopyText client:visible label={group.copy.label} value={group.copy.value} />}
+      {group.copy && <CopyText label={group.copy.label} value={group.copy.value} />}
     </section>
   ))}
 
@@ -54,4 +54,4 @@ import Page from "../layouts/Page.astro";
     </ul>
     <p>xbox: @mmattbtw</p>
   </details>
-</Page>
+</Site>

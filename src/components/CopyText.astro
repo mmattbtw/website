@@ -1,0 +1,44 @@
+---
+interface Props {
+  label: string;
+  value: string;
+}
+
+const { label, value } = Astro.props;
+---
+
+<p>
+  {label}:{" "}
+  <button type="button" data-copy class="link cursor-pointer text-left break-all">
+    {value}
+  </button>{" "}
+  <span aria-live="polite"></span>
+</p>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    const notice = button.nextElementSibling;
+    let timer: number | undefined;
+
+    if (!notice) continue;
+
+    button.addEventListener("click", async () => {
+      window.clearTimeout(timer);
+
+      try {
+        await navigator.clipboard.writeText(button.textContent.trim());
+        notice.textContent = "(copied!)";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        notice.textContent = "(selected for copying)";
+      }
+
+      timer = window.setTimeout(() => {
+        notice.textContent = "";
+      }, 1500);
+    });
+  }
+</script>

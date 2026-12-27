@@ -1,7 +1,7 @@
 ---
-import CopyText from "../../components/CopyText";
+import CopyText from "../../components/CopyText.astro";
 import Link from "../../components/Link.astro";
-import Page from "../../layouts/Page.astro";
+import Site from "../../layouts/Site.astro";
 import { getSponsors, type Supporter } from "../../lib/support";
 
 // Rendered per request and cached at the edge; see routeRules.
@@ -30,7 +30,7 @@ const manual: Supporter[] = [];
 const supporters = [...(await getSponsors()), ...manual];
 ---
 
-<Page title="support" description="ways to financially support matt." back>
+<Site title="support" description="ways to financially support matt." back>
   <h1 class="font-bold">support me</h1>
   <p>
     if you enjoy my work, projects, or general internet presence, here are the places you can send a
@@ -55,7 +55,7 @@ const supporters = [...(await getSponsors()), ...manual];
 
   {wallets.map((wallet) => (
     <div>
-      <CopyText client:visible label={wallet.label} value={wallet.value} />
+      <CopyText label={wallet.label} value={wallet.value} />
     </div>
   ))}
 
@@ -78,4 +78,4 @@ const supporters = [...(await getSponsors()), ...manual];
   <p>
     <Link href="/support/referrals">^_^ referral links</Link>
   </p>
-</Page>
+</Site>

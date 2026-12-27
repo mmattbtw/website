@@ -1,0 +1,68 @@
+---
+interface Props {
+  clip: "home" | "writing";
+}
+
+const path = "/backgrounds/" + Astro.props.clip;
+---
+
+<video
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 -z-10 h-dvh w-screen object-cover [image-rendering:pixelated] dark:invert"
+  poster={path + ".png"}
+  data-loop={path + ".mp4"}
+  muted
+  loop
+  playsinline
+  disablepictureinpicture
+  preload="none"
+></video>
+
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const video of document.querySelectorAll<HTMLVideoElement>("video[data-loop]")) {
+    let requested = false;
+
+    // Workers static assets ignore Range requests, which Safari needs for video.
+    // The clips are small, so load each one whole and play it from memory.
+    async function load(url: string) {
+      requested = true;
+
+      try {
+        const response = await fetch(url);
+
+        if (!response.ok) return;
+        video.src = URL.createObjectURL(await response.blob());
+        sync();
+      } catch {
+        // Offline or interrupted. Keep the poster and retry on the next sync.
+        requested = false;
+      }
+    }
+
+    function sync() {
+      if (document.hidden || motion.matches) {
+        video.pause();
+
+        return;
+      }
+
+      // The poster stands in until motion is allowed and the clip has arrived.
+      if (!video.src) {
+        if (!requested && video.dataset.loop) load(video.dataset.loop);
+
+        return;
+      }
+
+      video.muted = true;
+      video.play().catch(() => {
+        // Autoplay can be blocked by power-saving mode. Keep the poster.
+      });
+    }
+
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+  }
+</script>

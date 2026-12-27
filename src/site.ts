@@ -3,7 +3,7 @@ import type { Did } from "@atcute/lexicons";
 /** Everything that identifies me across the site, in one place. */
 export const DID = "did:plc:tas6hj2xjrqben5653v5kohk" satisfies Did;
 
-/** My PDS. Public reads go straight here, from the build and from browsers. */
+/** My PDS. Public reads go straight here, during prerendering and in the Worker. */
 export const PDS = "https://evil.gay";
 
 export const PUBLICATION_URI =
@@ -21,8 +21,3 @@ export const EMAIL = "matt@mmatt.net";
 export const FEDIVERSE_HANDLE = "@matt@wetdry.world";
 export const FEDIVERSE_URL = "https://wetdry.world/@matt";
 export const BLUESKY_URL = `https://bsky.app/profile/${DID}`;
-
-export const VIDEOS = {
-  home: "https://wh9xsi1isi.ufs.sh/f/3pCuYtORE70iQcTd1tzKQmgchpDLvW6HRVeJosuUikOnjwbf",
-  writing: "https://wh9xsi1isi.ufs.sh/f/3pCuYtORE70iFh1vC2kQTmgCPNMpYynkzK4WXJelbq527Zjo",
-};

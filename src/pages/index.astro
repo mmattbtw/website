@@ -1,24 +1,15 @@
 ---
-import InfoBox from "../components/InfoBox";
+import Activity from "../components/Activity.astro";
 import Link from "../components/Link.astro";
-import Page from "../layouts/Page.astro";
-import { getLatestPost } from "../lib/posts";
-import { DISPLAY_NAME, EMAIL, FEDIVERSE_HANDLE, FEDIVERSE_URL, VIDEOS } from "../site";
+import Site from "../layouts/Site.astro";
+
+import { DISPLAY_NAME, EMAIL, FEDIVERSE_HANDLE, FEDIVERSE_URL } from "../site";
 
 // Rendered per request and cached at the edge; see routeRules.
 export const prerender = false;
-
-const post = await getLatestPost();
-
-const latestPost = post && {
-  title: post.title,
-  description: post.description,
-  href: `/post/${post.rkey}`,
-  date: post.publishedAt.toISOString(),
-};
 ---
 
-<Page video={VIDEOS.home}>
+<Site clip="home">
   <h1 class="on-video font-bold">{DISPLAY_NAME}</h1>
   <p class="on-video">
     (ﾉ´ヮ`)ﾉ*: ･ﾟ i'm a full time computer science student at{" "}
@@ -45,6 +36,6 @@ const latestPost = post && {
   </a>
 
   <div slot="aside" class="pt-8 md:fixed md:top-4 md:right-4 md:pt-0">
-    <InfoBox client:only="react" latestPost={latestPost} />
+    <Activity />
   </div>
-</Page>
+</Site>

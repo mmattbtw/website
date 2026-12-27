@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string;
+  date?: string | Date;
+}
+
+const { title, date } = Astro.props;
+const stamp = date ? new Date(date) : null;
+---
+
+<div data-slide={title} class="flex h-full w-full shrink-0 flex-col px-5 pt-3 pb-7">
+  <h2 class="mb-2 text-sm font-bold">{title}</h2>
+  <div class="flex-1 space-y-1 overflow-hidden">
+    <slot />
+    {stamp && Number.isFinite(stamp.getTime()) && (
+      <time class="text-muted block" datetime={stamp.toISOString()}>
+        {stamp.toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "America/Chicago" })}
+      </time>
+    )}
+    <slot name="footer" />
+  </div>
+</div>

@@ -1,6 +1,6 @@
 ---
 import Link from "../../components/Link.astro";
-import Page from "../../layouts/Page.astro";
+import Site from "../../layouts/Site.astro";
 import { getReferrals } from "../../lib/support";
 
 // Rendered per request and cached at the edge; see routeRules.
@@ -9,7 +9,7 @@ export const prerender = false;
 const referrals = await getReferrals();
 ---
 
-<Page title="referrals" description="all my referral links, thank you if you use them!" back>
+<Site title="referrals" description="all my referral links, thank you if you use them!" back>
   <h1 class="font-bold">referrals</h1>
   <p>all my referral links, thank you if you use them!</p>
   <ul class="space-y-4">
@@ -22,4 +22,4 @@ const referrals = await getReferrals();
       </li>
     ))}
   </ul>
-</Page>
+</Site>

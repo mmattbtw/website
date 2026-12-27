@@ -3,9 +3,10 @@ import { Image } from "astro:assets";
 
 import carOne from "../assets/cardone.webp";
 import carTwo from "../assets/cardone2.webp";
-import CarStats, { type Reading } from "../components/CarStats";
+import History from "../components/History.astro";
+import type { Reading } from "../lib/history";
 import Link from "../components/Link.astro";
-import Article from "../layouts/Article.astro";
+import Site from "../layouts/Site.astro";
 import { listRecords } from "../lib/atproto";
 import { carSchema } from "../lib/records";
 import { DID } from "../site";
@@ -33,7 +34,11 @@ for (const { value } of [...records].reverse()) {
 }
 ---
 
-<Article title="my car" description="various statistics about my car and how I drive.">
+<Site
+  column="reading"
+  title="my car"
+  description="various statistics about my car and how I drive."
+>
   <h1 class="text-3xl font-bold">so my car got rear ended...</h1>
   <p class="mt-4">
     so this page won't update for a while until I get a new car. I'm sad right now. T-T
@@ -66,10 +71,6 @@ for (const { value } of [...records].reverse()) {
   )}
 
   <div class="mt-6">
-    {readings.length > 0 ? (
-      <CarStats client:visible readings={readings} />
-    ) : (
-      <p>no car records found.</p>
-    )}
+    {readings.length > 0 ? <History readings={readings} /> : <p>no car records found.</p>}
   </div>
-</Article>
+</Site>

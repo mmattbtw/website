@@ -1,0 +1,199 @@
+---
+import * as v from "@atcute/lexicons/validations";
+import { listRecords } from "../lib/atproto";
+import { getFilm } from "../lib/film";
+import { getLatestPost } from "../lib/posts";
+import { carSchema, playSchema, statusSchema } from "../lib/records";
+import { BLUESKY_URL } from "../site";
+import Slide from "./Slide.astro";
+
+const bluesky = v.object({
+  $type: v.literal("app.bsky.feed.post"),
+  text: v.string(),
+  createdAt: v.datetimeString(),
+  reply: v.optional(v.unknown()),
+});
+
+function truncate(text: string, length: number) {
+  return text.length > length ? text.slice(0, length).trimEnd() + "…" : text;
+}
+
+async function optional<T>(request: Promise<T>) {
+  try {
+    return await request;
+  } catch (error) {
+    console.warn("Activity source unavailable", error);
+
+    return undefined;
+  }
+}
+
+const [cars, post, feed, plays, film, statuses] = await Promise.all([
+  optional(listRecords("net.mmatt.vitals.car", carSchema, 1)),
+  optional(getLatestPost()),
+  optional(listRecords("app.bsky.feed.post", bluesky, 10)),
+  optional(listRecords("fm.teal.feed.play", playSchema, 1)),
+  optional(getFilm()),
+  optional(listRecords("net.mmatt.right.now", statusSchema, 1)),
+]);
+
+const car = cars?.[0]?.value;
+const entry = feed?.find((item) => !item.value.reply);
+const play = plays?.[0]?.value;
+const artist = play?.artists?.map((a) => a.artistName).join(", ");
+const status = statuses?.[0]?.value;
+---
+
+{(car || post || entry || play || film || status) && (
+  <section
+    data-activity
+    aria-label="what i'm up to"
+    aria-roledescription="carousel"
+    class="border-ink bg-paper relative h-48 w-56 overflow-hidden rounded-lg border-2 text-xs"
+  >
+    <div
+      data-track
+      class="flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none"
+    >
+      {car && (
+        <Slide title="my car">
+          <p>range: {car.carFuelRange} mi</p>
+          <p>fuel: {Number(car.carPercentFuelRemaining).toFixed(1)}%</p>
+          <p>remaining: {Number(car.amountRemaining).toFixed(1)} gal</p>
+          <p>odometer: {car.carTraveledDistance.toLocaleString("en-US")} mi</p>
+          <p>
+            <a class="link" href="/car">
+              view car stats
+            </a>
+          </p>
+        </Slide>
+      )}
+      {post && (
+        <Slide title="latest blog post" date={post.publishedAt}>
+          <p>
+            <a class="link" href={"/post/" + post.rkey}>
+              {post.title}
+            </a>
+          </p>
+          {post.description && <p class="text-muted">{truncate(post.description, 90)}</p>}
+        </Slide>
+      )}
+      {entry && (
+        <Slide title="latest bluesky post" date={entry.value.createdAt}>
+          <p>
+            <a class="link" href={BLUESKY_URL + "/post/" + entry.rkey}>
+              {truncate(entry.value.text || "(no text)", 100)}
+            </a>
+          </p>
+        </Slide>
+      )}
+      {play && (
+        <Slide title="latest teal.fm play" date={play.playedTime}>
+          <p class="font-bold">
+            {play.originUri && /^https?:\/\//.test(play.originUri) ? (
+              <a class="link" href={play.originUri}>
+                {play.trackName}
+              </a>
+            ) : (
+              play.trackName
+            )}
+          </p>
+          {artist && <p class="text-muted">by {artist}</p>}
+        </Slide>
+      )}
+      {film && (
+        <Slide title="latest letterboxd watch" date={film.date}>
+          <p>
+            <a class="link" href={film.link}>
+              {film.title}
+            </a>
+          </p>
+          {film.review && (
+            <p slot="footer" class="text-muted">
+              {truncate(film.review, 80)}
+            </p>
+          )}
+        </Slide>
+      )}
+      {status && (
+        <Slide title="latest status" date={status.createdAt}>
+          <p class="font-bold">
+            {status.emoji ? status.emoji + " " : ""}
+            {status.text}
+          </p>
+          <p slot="footer">
+            <a class="link" href="/right/now">
+              all statuses
+            </a>
+          </p>
+        </Slide>
+      )}
+    </div>
+    <div data-controls class="absolute inset-x-0 bottom-2 flex justify-center gap-1.5"></div>
+  </section>
+)}
+
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const panel of document.querySelectorAll<HTMLElement>("[data-activity]")) {
+    for (const time of panel.querySelectorAll<HTMLTimeElement>("time")) {
+      time.textContent = new Date(time.dateTime).toLocaleDateString("en-US", {
+        dateStyle: "medium",
+      });
+    }
+
+    const track = panel.querySelector<HTMLElement>("[data-track]");
+    const controls = panel.querySelector("[data-controls]");
+    const slides = Array.from(panel.querySelectorAll<HTMLElement>("[data-slide]"));
+
+    if (!track || !controls || slides.length < 2) continue;
+
+    let current = 0;
+    let timer: number | undefined;
+
+    const buttons = slides.map((slide, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className =
+        "border-ink size-2 cursor-pointer rounded-full border bg-paper aria-[current=true]:bg-ink";
+      button.setAttribute("aria-label", "show " + slide.dataset.slide);
+      button.addEventListener("click", () => show(index));
+      controls.appendChild(button);
+
+      return button;
+    });
+
+    function show(index: number) {
+      current = (index + slides.length) % slides.length;
+
+      if (track) track.style.transform = "translateX(-" + current * 100 + "%)";
+      slides.forEach((slide, i) => {
+        slide.inert = i !== current;
+        buttons[i].setAttribute("aria-current", String(i === current));
+      });
+    }
+
+    function sync() {
+      window.clearInterval(timer);
+
+      if (!document.hidden && !motion.matches && !panel.matches(":hover,:focus-within")) {
+        timer = window.setInterval(() => show(current + 1), 5000);
+      }
+    }
+
+    panel.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      show(current + (event.key === "ArrowRight" ? 1 : -1));
+      buttons[current].focus({ preventScroll: true });
+    });
+
+    for (const event of ["mouseenter", "mouseleave", "focusin", "focusout"])
+      panel.addEventListener(event, sync);
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    show(0);
+    sync();
+  }
+</script>

@@ -1,7 +1,7 @@
 // @ts-check
 import cloudflare from "@astrojs/cloudflare";
 import { cacheCloudflare } from "@astrojs/cloudflare/cache";
-import react from "@astrojs/react";
+
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField, fontProviders } from "astro/config";
 
@@ -50,8 +50,6 @@ export default defineConfig({
   // No sessions yet, so don't provision a KV namespace. Turn this back on
   // (and add a SESSION KV binding) when ATProto OAuth sign-in lands.
   session: false,
-
-  integrations: [react()],
 
   fonts: [
     {

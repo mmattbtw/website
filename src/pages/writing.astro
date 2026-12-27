@@ -1,8 +1,7 @@
 ---
 import Link from "../components/Link.astro";
-import Page from "../layouts/Page.astro";
+import Site from "../layouts/Site.astro";
 import { getPosts } from "../lib/posts";
-import { VIDEOS } from "../site";
 
 // Rendered per request and cached at the edge; see routeRules.
 export const prerender = false;
@@ -11,7 +10,7 @@ const posts = await getPosts();
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "short", timeZone: "UTC" });
 ---
 
-<Page title="writing" description="things i've written." video={VIDEOS.writing} back>
+<Site title="writing" description="things i've written." clip="writing" back>
   <h1 class="on-video w-fit font-bold">(;;;*_*) writing</h1>
   <ul class="space-y-1">
     {posts.map((post) => (
@@ -28,4 +27,4 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "short", timeZo
   <p>
     <Link href="/rss.xml">rss feed</Link>
   </p>
-</Page>
+</Site>

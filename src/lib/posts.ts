@@ -75,7 +75,7 @@ export function readingTime(text: string): string {
 export async function getPosts(): Promise<PostSummary[]> {
   const [documents, external] = await Promise.all([
     listOwnDocuments(),
-    Promise.all(EXTERNAL_POSTS.map(loadExternalPost)),
+    Promise.all(EXTERNAL_POSTS.map(loadExternalSummary)),
   ]);
 
   return newestFirst([
@@ -137,23 +137,43 @@ function toSummary(entry: Entry<Document>, isExternal: boolean): PostSummary {
   };
 }
 
-async function loadExternalPost(uri: string): Promise<Post | null> {
+async function externalDocument(uri: string) {
   const parsed = parseAtUri(uri);
 
   if (!parsed) return null;
+  const client = clientFor(await resolvePds(parsed.repo));
 
+  // SAFETY: parseAtUri checked the DID, collection and record key above.
+  return getRecord(uri as ResourceUri, SiteStandardDocument.mainSchema, client);
+}
+
+// The archive, homepage and card builder need neither the publication nor a block tree.
+async function loadExternalSummary(uri: string) {
   try {
-    const client = clientFor(await resolvePds(parsed.repo));
-    // SAFETY: parseAtUri accepted it, so it is a well-formed AT URI.
-    const document = await getRecord(uri as ResourceUri, SiteStandardDocument.mainSchema, client);
+    const entry = await externalDocument(uri);
+
+    return entry && isLeafletDocument(entry.value) ? toSummary(entry, true) : null;
+  } catch (error) {
+    console.warn("Skipping external document", uri, error);
+
+    return null;
+  }
+}
+
+async function loadExternalPost(uri: string): Promise<Post | null> {
+  try {
+    const document = await externalDocument(uri);
 
     if (!document) return null;
+    const publicationRepo = parseAtUri(document.value.site)?.repo;
+
+    if (!publicationRepo) return null;
 
     const publication = await getRecord(
       // SAFETY: `site` is validated as a URI; getRecord rejects anything that isn't an AT URI.
       document.value.site as ResourceUri,
       SiteStandardPublication.mainSchema,
-      clientFor(await resolvePds(parseAtUri(document.value.site)?.repo ?? parsed.repo)),
+      clientFor(await resolvePds(publicationRepo)),
     );
 
     if (!publication) return null;

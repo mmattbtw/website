@@ -1,5 +1,5 @@
 /**
- * Tiny ATProto read layer shared by the build and the browser.
+ * Tiny ATProto read layer shared by the build and the Worker.
  *
  * Everything here is an unauthenticated read against a PDS. When sign-in
  * arrives, an authenticated client (e.g. @atcute/oauth-browser-client) can
@@ -49,6 +49,7 @@ export async function listRecords<S extends BaseSchema>(
   do {
     const page = await ok(
       client.get("com.atproto.repo.listRecords", {
+        signal: AbortSignal.timeout(4500),
         params: {
           repo,
           collection,
@@ -81,6 +82,7 @@ export async function getRecord<S extends BaseSchema>(
   if (!parsed) return null;
 
   const response = await client.get("com.atproto.repo.getRecord", {
+    signal: AbortSignal.timeout(4500),
     params: parsed,
   });
 
@@ -108,7 +110,7 @@ export async function resolvePds(did: Did): Promise<string> {
     ? `https://${did.slice("did:web:".length)}/.well-known/did.json`
     : `https://plc.directory/${did}`;
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(3500) });
 
   if (!response.ok) throw new Error(`Could not resolve ${did}: ${response.status}`);
 

@@ -1,4 +1,6 @@
 ---
+import Background from "../components/Background.astro";
+import Link from "../components/Link.astro";
 import { Font } from "astro:assets";
 
 import { FEDIVERSE_HANDLE, SITE_DESCRIPTION, SITE_TITLE } from "../site";
@@ -6,6 +8,11 @@ import { FEDIVERSE_HANDLE, SITE_DESCRIPTION, SITE_TITLE } from "../site";
 import "../styles/global.css";
 
 interface Props {
+  column?: "narrow" | "reading";
+  clip?: "home" | "writing";
+  back?: boolean;
+  backHref?: string;
+  backLabel?: string;
   /** Page title. The site name is appended unless this is the home page. */
   title?: string;
   description?: string;
@@ -15,6 +22,11 @@ interface Props {
 }
 
 const {
+  column = "narrow",
+  clip,
+  back = column === "reading",
+  backHref = "/",
+  backLabel = "back home",
   title,
   description = SITE_DESCRIPTION,
   image = "/og/site.png",
@@ -58,6 +70,23 @@ const imageUrl = new URL(image, Astro.site);
     <slot name="head" />
   </head>
   <body class="min-h-dvh font-sans text-lg antialiased md:text-xl">
-    <slot />
+    {clip && <Background {clip} />}
+    <main
+      class={
+        column === "reading"
+          ? "mx-auto w-full max-w-3xl px-4 py-8 sm:py-16"
+          : "relative min-h-dvh px-1.5 pt-1.5 pb-16"
+      }
+    >
+      <div class={column === "narrow" ? "max-w-148 space-y-4" : undefined}>
+        {back && (
+          <p class:list={[column === "reading" && "mb-10 text-base"]}>
+            <Link href={backHref}>&lt;&lt; {backLabel}</Link>
+          </p>
+        )}
+        <slot />
+      </div>
+      <slot name="aside" />
+    </main>
   </body>
 </html>

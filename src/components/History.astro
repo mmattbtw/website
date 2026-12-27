@@ -1,0 +1,139 @@
+---
+import { chart, metrics, cells, number, pageSize, type Reading } from "../lib/history";
+
+interface Props {
+  readings: Reading[];
+}
+
+const { readings } = Astro.props;
+const first = readings[0];
+const last = readings[readings.length - 1];
+const days = Math.max(1, (last[0] - first[0]) / 86400000);
+
+const tiles = [
+  ["odometer", number(last[4]) + " mi"],
+  ["fuel level", number(last[2]) + "%"],
+  ["est. range", number(last[1]) + " mi"],
+  ["avg miles/day", number((last[4] - first[4]) / days, 1)],
+];
+
+const initial = chart(readings, 0);
+const rows = readings.slice(-pageSize).reverse();
+---
+
+<div data-history class="space-y-6">
+  <dl class="grid grid-cols-2 gap-4 md:grid-cols-4">
+    {tiles.map(([label, value]) => (
+      <div class="border-rule rounded-lg border p-4">
+        <dt class="text-muted text-sm">{label}</dt>
+        <dd class="text-xl font-bold tabular-nums">{value}</dd>
+      </div>
+    ))}
+  </dl>
+  <div role="tablist" aria-label="chart" class="flex flex-wrap gap-2 text-sm">
+    {metrics.map(({ label }, i) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={i === 0 ? "true" : "false"}
+        class="border-ink cursor-pointer rounded-lg border px-3 py-1.5 aria-selected:bg-ink aria-selected:text-paper aria-[selected=false]:hover:bg-wash"
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+  <figure class="border-rule rounded-lg border p-4">
+    <figcaption class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+      <span class="text-2xl font-bold tabular-nums">
+        <span data-value>{number(last[2])}</span>
+        <span data-unit class="text-muted ml-1 text-sm font-normal">
+          %
+        </span>
+      </span>
+      <span data-date class="text-muted text-sm">
+        {initial.points.at(-1)?.date}
+      </span>
+    </figcaption>
+    <svg
+      viewBox="0 0 800 220"
+      preserveAspectRatio="none"
+      class="h-48 w-full touch-none"
+      role="img"
+      aria-label={initial.label}
+    >
+      <path data-area d={initial.area} class="fill-wash" />
+      <path
+        data-line
+        d={initial.line}
+        class="stroke-ink fill-none"
+        stroke-width="1.5"
+        vector-effect="non-scaling-stroke"
+      />
+      <line
+        visibility="hidden"
+        y1="0"
+        y2="220"
+        class="stroke-muted"
+        stroke-dasharray="4 4"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+    <div class="text-muted mt-1 flex justify-between text-xs">
+      <span data-start>{initial.start}</span>
+      <span data-end>{initial.end}</span>
+    </div>
+  </figure>
+  <div class="border-rule overflow-hidden rounded-lg border text-sm">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left tabular-nums">
+        <thead class="bg-wash">
+          <tr>
+            <th class="p-3" aria-sort="descending">
+              <button type="button" data-sort class="cursor-pointer">
+                date ↓
+              </button>
+            </th>
+            {["fuel", "left", "range", "odometer"].map((label) => (
+              <th class="p-3">{label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr class="border-rule border-t">
+              {cells(row).map((value, i) => (
+                <td class:list={["p-3", i === 0 && "whitespace-nowrap"]}>{value}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="border-rule bg-wash flex items-center justify-between border-t p-3">
+      <span data-range class="text-muted" aria-live="polite">
+        1–{rows.length} of {readings.length}
+      </span>
+      <span class="flex gap-2">
+        {["previous", "next"].map((name) => (
+          <button
+            type="button"
+            data-page={name}
+            disabled={name === "previous" || readings.length <= pageSize}
+            class="link cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {name}
+          </button>
+        ))}
+      </span>
+    </div>
+  </div>
+</div>
+<script is:inline type="application/json" id="readings" set:html={JSON.stringify(readings)} />
+<script>
+  import { mountHistory } from "../scripts/history";
+
+  const root = document.querySelector<HTMLElement>("[data-history]");
+  const data = document.getElementById("readings");
+
+  if (root && data) mountHistory(root, JSON.parse(data.textContent));
+</script>

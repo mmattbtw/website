@@ -6,7 +6,7 @@ export const prerender = false;
 
 import me from "../../assets/matt.webp";
 import Link from "../../components/Link.astro";
-import Article from "../../layouts/Article.astro";
+import Site from "../../layouts/Site.astro";
 import { listRecords } from "../../lib/atproto";
 import { statusSchema } from "../../lib/records";
 
@@ -21,7 +21,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 ---
 
-<Article title="right now" description="its- its like its like. <_< ^_^ >_>">
+<Site column="reading" title="right now" description="its- its like its like. <_< ^_^ >_>">
   <Image
     src={me}
     alt="Photo of Matt Morris, red hair, glasses, holding his iPhone in the mirror, taking a picture of himself."
@@ -52,4 +52,4 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
       </li>
     ))}
   </ol>
-</Article>
+</Site>

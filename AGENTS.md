@@ -1,6 +1,6 @@
 # Agent notes
 
-Astro 7 + React islands on Cloudflare Workers (`@astrojs/cloudflare` v14). Use bun.
+Astro 7 on Cloudflare Workers (`@astrojs/cloudflare` v14). Use bun.
 
 - Run `bun run check` before finishing. It runs `astro check`, oxlint with the vendored anti-slop
   rules in `tools/oxlint/anti-slop` (don't edit those), and prettier.
@@ -14,8 +14,10 @@ Astro 7 + React islands on Cloudflare Workers (`@astrojs/cloudflare` v14). Use b
   so records are validated, never cast.
 - Use the `paper`, `ink`, `muted`, `rule` and `wash` colors and the `link` / `on-video` utilities
   from `src/styles/global.css`. The site is strictly monochrome.
-- Astro wraps islands in `display: contents` elements. Wrap an island in a `<div>` when a parent uses
-  `space-y-*`.
+- There are no framework islands. Render content as HTML in `.astro` components and add behavior with
+  small `<script>` tags. React is only used for social card markup at build time.
+- Static assets don't support `Range` requests, so don't point `<video src>` straight at one.
+  `Background.astro` plays its clips from memory.
 - Dev server: `astro dev --background`, managed with `astro dev stop|status|logs`.
 
 Docs: https://docs.astro.build, https://developers.cloudflare.com/workers/
